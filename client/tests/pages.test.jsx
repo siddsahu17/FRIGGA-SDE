@@ -59,21 +59,61 @@ describe('applications page', () => {
     expect(api.listApplications).toHaveBeenCalledTimes(2);
   });
 
-  it('deletes only after confirmation, then leaves the emptied last page', async () => {
-    api.listApplications.mockImplementation(async ({ page }) =>
-      listOf([application], { page, total: 11, totalPages: 2 }),
-    );
+  it('deletes only after confirmation', async () => {
+    api.listApplications.mockResolvedValueOnce(listOf([application]));
+    api.listApplications.mockResolvedValueOnce(listOf([], { totalPages: 0 }));
     api.deleteApplication.mockResolvedValue();
     renderPages('/applications');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Next' }));
-    await screen.findByText(/Page 2 of 2/);
-    await userEvent.click(screen.getByRole('button', { name: 'Delete Frigga' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Frigga' }));
     expect(api.deleteApplication).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
-    expect(await screen.findByText(/Page 1 of 2/)).toBeInTheDocument();
+    expect(await screen.findByText('No applications yet')).toBeInTheDocument();
     expect(api.deleteApplication).toHaveBeenCalledWith('1');
+  });
+
+  it('shows a failed save or delete inside the pop-up and keeps it open', async () => {
+    api.listApplications.mockResolvedValue(listOf([application]));
+    api.updateApplication.mockRejectedValue(new Error('Save failed'));
+    api.deleteApplication.mockRejectedValue(new Error('Delete failed'));
+    renderPages('/applications');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Frigga' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const form = within(screen.getByRole('dialog', { name: 'Edit application' }));
+    expect(await form.findByRole('alert')).toHaveTextContent('Save failed');
+    await userEvent.click(form.getByRole('button', { name: 'Cancel' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Frigga' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    const confirm = within(screen.getByRole('dialog', { name: 'Delete application?' }));
+    expect(await confirm.findByRole('alert')).toHaveTextContent('Delete failed');
+  });
+
+  it('goes to the last page that exists when the current page becomes empty', async () => {
+    // Editing the only item on page 2 makes it stop matching the filter.
+    let totalPages = 2;
+    api.listApplications.mockImplementation(async ({ page }) =>
+      listOf(page <= totalPages ? [application] : [], { page, totalPages }),
+    );
+    api.updateApplication.mockImplementation(async () => {
+      totalPages = 1;
+    });
+    renderPages('/applications');
+
+    await userEvent.selectOptions(await screen.findByLabelText('Status'), 'Applied');
+    await userEvent.click(await screen.findByRole('button', { name: 'Next' }));
+    await screen.findByText(/Page 2 of 2/);
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Frigga' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(api.listApplications).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 1, status: 'applied' }),
+      ),
+    );
+    expect(await screen.findByText('Frigga')).toBeInTheDocument();
   });
 });
 

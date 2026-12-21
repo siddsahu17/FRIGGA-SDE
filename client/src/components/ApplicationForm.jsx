@@ -28,12 +28,12 @@ function toRequestBody(values) {
 
 /**
  * @param {object} props
- * @param {object} [props.application] the application to edit; leave out to add a new one
+ * @param {object | null} [props.application] the application to edit; leave out to add one
  * @param {(body: object) => Promise<void>} props.onSubmit called only with valid input
  * @param {() => void} props.onCancel
  */
 export default function ApplicationForm({ application, onSubmit, onCancel }) {
-  const { isSubmitting, handleSubmit, getFieldProps } = useForm({
+  const { isSubmitting, submitError, handleSubmit, getFieldProps } = useForm({
     initialValues: toFormValues(application),
     validate: validateApplication,
     onSubmit: (values) => onSubmit(toRequestBody(values)),
@@ -62,8 +62,19 @@ export default function ApplicationForm({ application, onSubmit, onCancel }) {
         {...getFieldProps('jobLink')}
       />
       <FormField label="Notes (optional)" as="textarea" rows={4} {...getFieldProps('notes')} />
+      {/* The pop-up covers toasts, so the message has to appear inside it as well. */}
+      {submitError && (
+        <p className="form-error" role="alert">
+          {submitError}
+        </p>
+      )}
       <div className="modal-buttons">
-        <button type="button" className="button button-secondary" onClick={onCancel}>
+        <button
+          type="button"
+          className="button button-secondary"
+          disabled={isSubmitting}
+          onClick={onCancel}
+        >
           Cancel
         </button>
         <button type="submit" className="button" disabled={isSubmitting}>

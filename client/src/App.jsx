@@ -1,5 +1,6 @@
 // Root component: decides which page to show for each address.
 import { Route, Routes } from 'react-router';
+import ErrorMessage from './components/ErrorMessage.jsx';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Spinner from './components/Spinner.jsx';
@@ -12,10 +13,18 @@ import RegisterPage from './pages/RegisterPage.jsx';
 
 /** Renders the navigation bar and the current page. */
 export default function App() {
-  const { isLoading } = useAuth();
+  const { isLoading, restoreError } = useAuth();
 
   // Wait for the saved session, or a refresh would briefly show the login page.
   if (isLoading) return <Spinner />;
+
+  if (restoreError) {
+    return (
+      <main className="page">
+        <ErrorMessage message={restoreError.message} onRetry={() => window.location.reload()} />
+      </main>
+    );
+  }
 
   return (
     <>

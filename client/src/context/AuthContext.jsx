@@ -6,11 +6,14 @@ import { onSessionExpired, TOKEN_KEY } from '../api/client.js';
 
 const AuthContext = createContext(null);
 
+const hasSavedToken = () => localStorage.getItem(TOKEN_KEY) !== null;
+
 /** Provides the session to its children and restores it when the page loads. */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   // Only wait for the API if there is a saved session to restore.
-  const [isLoading, setIsLoading] = useState(() => localStorage.getItem(TOKEN_KEY) !== null);
+  const [isLoading, setIsLoading] = useState(hasSavedToken);
+  const [restoreError, setRestoreError] = useState(null);
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
@@ -19,14 +22,28 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     onSessionExpired(logout);
-    if (localStorage.getItem(TOKEN_KEY) === null) return;
+    if (!hasSavedToken()) return;
 
     authApi
       .getMe()
       .then((data) => setUser(data.user))
-      .catch((error) => toast.error(error.message, { id: 'session' }))
+      .catch((error) => {
+        // A rejected token has been removed by now, so the login page will show. If the
+        // token is still there, the server could not be reached and the user can retry.
+        if (hasSavedToken()) setRestoreError(error);
+        else toast.error(error.message, { id: 'session' });
+      })
       .finally(() => setIsLoading(false));
   }, [logout]);
+
+  // Logging in or out in another tab changes the shared token, so start again with it.
+  useEffect(() => {
+    function handleStorageChange({ key }) {
+      if (key === TOKEN_KEY || key === null) window.location.reload();
+    }
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
 
   function startSession({ user: newUser, token }) {
     localStorage.setItem(TOKEN_KEY, token);
@@ -36,12 +53,16 @@ export function AuthProvider({ children }) {
   const login = async (credentials) => startSession(await authApi.login(credentials));
   const register = async (details) => startSession(await authApi.register(details));
 
-  return <AuthContext value={{ user, isLoading, login, register, logout }}>{children}</AuthContext>;
+  return (
+    <AuthContext value={{ user, isLoading, restoreError, login, register, logout }}>
+      {children}
+    </AuthContext>
+  );
 }
 
 /**
  * Gives a component the current session.
- * @returns {{ user: object | null, isLoading: boolean, login: Function, register: Function, logout: Function }}
+ * @returns {{ user: object | null, isLoading: boolean, restoreError: Error | null, login: Function, register: Function, logout: Function }}
  */
 export function useAuth() {
   return useContext(AuthContext);

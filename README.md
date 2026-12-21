@@ -1,30 +1,79 @@
 # ApplyTrack
 
-A job application tracker for students, built with the MERN stack.
+[![CI](https://github.com/siddsahu17/FRIGGA-SDE/actions/workflows/ci.yml/badge.svg)](https://github.com/siddsahu17/FRIGGA-SDE/actions/workflows/ci.yml)
+
+A job application tracker for students, built with the MERN stack (MongoDB, Express, React, Node.js).
 
 **Problem:** Students applying to many internships lose track of where they applied, what stage each application is at, and when to follow up. Spreadsheets get messy and don't give a quick overview.
 
-**Solution:** ApplyTrack will let a user log every application, move it through stages, search and filter them, and see their pipeline and upcoming follow-ups on a dashboard.
-
-> **Status:** in development. The project setup and the API health check are in place; the features are not built yet.
+**Solution:** ApplyTrack lets a user log every application, move it through stages, search and filter the list, and see the whole pipeline and upcoming follow-ups on one dashboard.
 
 ## Features
 
-_To be written as features are completed._
+- Register, log in and stay logged in after a refresh
+- Add, edit and delete applications, with company, role, status, location, dates, job link and notes
+- Search by company or role, filter by status, and sort by newest, oldest or follow-up date
+- Dashboard with a count per status, a bar chart, and the next 5 follow-ups due within 7 days
+- Overdue follow-ups are highlighted
+- Each user can only see and change their own applications
+
+**Core workflow:** register → add an application → update its status as it progresses → check the dashboard for what needs a follow-up.
 
 ## Tech stack
 
-| Technology           | Why                                                              |
-| -------------------- | ---------------------------------------------------------------- |
-| MongoDB + Mongoose   | Flexible documents, with schemas and validation in the app       |
-| Express 5 on Node.js | Small, well-known API framework that handles async errors itself |
-| React + Vite         | Component-based UI with a fast development server                |
-| Zod                  | Checks environment variables at startup                          |
-| ESLint + Prettier    | Consistent, checked code style                                   |
+| Technology                                     | Why                                                                   |
+| ---------------------------------------------- | --------------------------------------------------------------------- |
+| MongoDB + Mongoose                             | Flexible documents, with schemas and indexes defined in the app       |
+| Express 5 on Node.js                           | Small, well-known framework that passes async errors to one handler   |
+| Zod                                            | Validates requests and environment variables with readable messages   |
+| bcryptjs + jsonwebtoken                        | Password hashing, and logins without storing sessions on the server   |
+| helmet, cors, morgan, dotenv                   | Safe headers, one allowed origin, request logs, settings from `.env`  |
+| React + Vite                                   | Component-based UI with a fast development server                     |
+| React Router                                   | Pages and protected routes                                            |
+| Axios                                          | One place to add the token and handle errors                          |
+| Recharts, react-hot-toast                      | The dashboard chart and short notifications                           |
+| Vitest, Supertest, mongodb-memory-server       | API tests over real HTTP requests and a throwaway database            |
+| React Testing Library                          | Tests the UI the way a user sees it                                   |
+| ESLint, Prettier, GitHub Actions               | Style and tests checked on pushes and pull requests to `main`         |
 
 ## Architecture
 
-_To be written: request-flow diagram and folder overview._
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[React pages] --> AX[Axios client]
+  end
+  subgraph API[Express API]
+    R[Routes] --> M[Middleware<br/>auth, validate] --> C[Controllers] --> S[Services] --> MO[Mongoose models]
+  end
+  AX -->|HTTP + JSON| R
+  MO --> DB[(MongoDB)]
+  M & C & S -.->|errors| E[errorHandler]
+  E -.->|standard error format| AX
+```
+
+```text
+server/
+  src/config/       environment variables, database connection
+  src/routes/       which URL runs which code
+  src/middleware/   login check, validation, error handling
+  src/controllers/  read the request, call a service, send the response
+  src/services/     business logic and database access
+  src/models/       Mongoose schemas and indexes
+  src/validators/   Zod input rules
+  scripts/seed.js   demo data
+  tests/
+client/
+  src/api/          Axios client and one function per endpoint
+  src/context/      the logged-in user
+  src/hooks/        data loading and form behaviour
+  src/components/   reusable pieces of UI
+  src/pages/        one component per page
+  tests/
+docs/               architecture, API, testing, deployment, Code0 log
+```
+
+More detail and the design decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Setup and installation
 
@@ -49,17 +98,22 @@ cp server/.env.example server/.env
 cp client/.env.example client/.env
 ```
 
-Then set `MONGODB_URI` in `server/.env` to your Atlas connection string. In Atlas, also add your current IP address to the network access list.
+Then, in `server/.env`:
 
-| File          | Variable       | Required | Description                                                    |
-| ------------- | -------------- | -------- | -------------------------------------------------------------- |
-| `server/.env` | `NODE_ENV`     | No       | `development` (default), `test` or `production`                |
-| `server/.env` | `PORT`         | No       | API port, default `5001`                                       |
-| `server/.env` | `MONGODB_URI`  | Yes      | MongoDB connection string                                      |
-| `server/.env` | `CLIENT_URL`   | Yes      | Address of the React app, the only origin CORS allows          |
-| `server/.env` | `JWT_SECRET` | Yes | Signs login tokens; at least 32 characters |
-| `server/.env` | `JWT_EXPIRES_IN` | No | How long a login lasts, default `1d` |
-| `client/.env` | `VITE_API_URL` | Yes      | Base URL of the API (not used until the client calls the API)  |
+- Set `MONGODB_URI` to your Atlas connection string. In Atlas, also add your current IP address to the network access list.
+- Set `JWT_SECRET` to a value you generate with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+
+| File          | Variable         | Required | Description                                           |
+| ------------- | ---------------- | -------- | ----------------------------------------------------- |
+| `server/.env` | `NODE_ENV`       | No       | `development` (default), `test` or `production`       |
+| `server/.env` | `PORT`           | No       | API port, default `5001`                              |
+| `server/.env` | `MONGODB_URI`    | Yes      | MongoDB connection string                             |
+| `server/.env` | `CLIENT_URL`     | Yes      | Address of the React app, the only origin CORS allows |
+| `server/.env` | `JWT_SECRET`     | Yes      | Signs login tokens; at least 32 characters            |
+| `server/.env` | `JWT_EXPIRES_IN` | No       | How long a login lasts, default `1d`                  |
+| `client/.env` | `VITE_API_URL`   | Yes      | Base URL of the API                                   |
+
+The API stops at startup and names any variable that is missing or invalid.
 
 ### Optional: run MongoDB locally with Docker
 
@@ -80,13 +134,23 @@ npm run dev --prefix server   # API at http://localhost:5001/api
 npm run dev --prefix client   # React app at http://localhost:5173
 ```
 
-Check that the API is up at <http://localhost:5001/api/health>.
+**Demo data:** `npm run seed --prefix server` creates a demo user with 15 applications in the database from `server/.env`. Running it again replaces only that user's data. Log in with `demo@applytrack.dev` and `Demo@1234`.
 
-Check code style in either package with `npm run lint` and `npm run format:check`.
+**Checks**, for either package (`server` or `client`):
+
+```bash
+npm test --prefix server
+npm run lint --prefix server
+npm run format:check --prefix server
+```
+
+**Deployment:** [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) covers Atlas, Render and Vercel.
 
 ## Screenshots and demo
 
-_To be added: screenshots and a live demo link._
+_Live demo: link to be added._
+
+_Screenshots to be added in `docs/screenshots/`: `dashboard.png`, `applications.png`, `edit-form.png`, `login.png`._
 
 ## AI development experience with Code0
 
@@ -94,21 +158,51 @@ _To be written by the author, describing actual Code0 usage._
 
 ## Code0 tasks
 
-_To be filled in by the author with 3–5 real tasks._
+_To be filled in by the author with 3–5 real tasks. Full entries go in [docs/CODE0_LOG.md](docs/CODE0_LOG.md)._
+
+| Task | Phase or area | Outcome |
+| ---- | ------------- | ------- |
 
 ## Testing
 
-_To be written once the automated tests exist._
+- **API:** 46 tests, 97% line coverage. They cover login, validation, ownership, search, sorting, pagination, statistics and the error format.
+- **Client:** 22 tests, 89% line coverage. They cover forms, sessions, filters and the two main pages.
+- **By hand:** a checklist for every workflow, including keyboard use and small screens.
+
+How to run them, what is not covered, and the bug log: [docs/TESTING.md](docs/TESTING.md).
 
 ## API
 
-| Method | Path          | Description                    | Success | Failure                          |
-| ------ | ------------- | ------------------------------ | ------- | -------------------------------- |
-| GET    | `/api/health` | API and database health status | 200     | 503 when the database is offline |
+All paths start with `/api`. Everything under `/applications`, and `/auth/me`, needs an `Authorization: Bearer <token>` header.
+
+| Method | Path                  | Description                                   | Success |
+| ------ | --------------------- | --------------------------------------------- | ------- |
+| GET    | `/health`             | API and database status (503 if disconnected) | 200     |
+| POST   | `/auth/register`      | Create an account and log in                  | 201     |
+| POST   | `/auth/login`         | Log in                                        | 200     |
+| GET    | `/auth/me`            | The logged-in user                            | 200     |
+| GET    | `/applications`       | List with filters, search, sort and pages     | 200     |
+| POST   | `/applications`       | Create                                        | 201     |
+| GET    | `/applications/stats` | Dashboard numbers and upcoming follow-ups     | 200     |
+| GET    | `/applications/:id`   | Read one                                      | 200     |
+| PATCH  | `/applications/:id`   | Change some fields                            | 200     |
+| DELETE | `/applications/:id`   | Delete                                        | 204     |
+
+Request bodies, example responses and errors: [docs/API.md](docs/API.md).
 
 ## Known limitations and future work
 
-_To be written._
+**Limitations**
+
+- The login token is kept in localStorage, so a malicious script on the page could read it. An HttpOnly cookie would be safer, but needs protection against cross-site requests.
+- Logging out removes the token from the browser, but the token itself stays valid until it expires (1 day by default).
+- Login attempts are not rate limited.
+- The API decides what "today" is in UTC, while the browser uses local time. For a few hours around midnight, a follow-up can be listed as upcoming and marked overdue at once.
+- Keyboard focus is lost after deleting an application or adding the first one, because the button that opened the pop-up no longer exists.
+- Search checks every one of the user's applications. That is fine for hundreds, but not for very large lists.
+- The client is one bundle of about 750 kB (227 kB compressed), mostly the chart library.
+
+**Future work:** email reminders, file uploads for CVs, social login, refresh tokens, live updates between tabs, loading the dashboard code on demand, and TypeScript.
 
 ## Author
 

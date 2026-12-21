@@ -11,6 +11,24 @@
 
 The first API test run downloads a MongoDB program, so it can take a few minutes.
 
+### Results on 21 December 2026
+
+| Package | Tests     | Lines | Branches | Functions |
+| ------- | --------- | ----- | -------- | --------- |
+| API     | 46 passed | 96.5% | 88.2%    | 97.7%     |
+| Client  | 22 passed | 89.5% | 75.7%    | 83.2%     |
+
+### What the tests cover
+
+- **API:** registering and logging in, tokens (missing, expired, forged, deleted account), input rules, creating, reading, changing and deleting applications, access by another user, search with special characters, every sort order, pages, statistics, and each kind of error response.
+- **Client:** form validation and what forms send, API messages shown next to fields, restoring and ending a session, filters and the search delay, retrying after an error, editing, deleting with confirmation, and the dashboard for new and existing users.
+
+### What they do not cover
+
+- The registration page, the 404 page and the chart itself. The checklist below covers them by hand.
+- The client and the API running together. Client tests use a fake API.
+- Layout, colours and real keyboard focus, which the simulated browser cannot show.
+
 ## Manual QA checklist
 
 Start both apps, then work through this in a browser. Tick a box only after seeing it work.
@@ -42,14 +60,17 @@ Start both apps, then work through this in a browser. Tick a box only after seei
 
 - [ ] The total and the count for each status match the applications list.
 - [ ] The chart shows the same numbers as the cards.
-- [ ] Follow-ups due today to 7 days ahead are listed, soonest first.
+- [ ] Follow-ups due today to 7 days ahead are listed, soonest first, 5 at most.
 
 ### Errors, keyboard and small screens
 
 - [ ] With the API stopped, each page shows an error and "Try again" works once it is back.
 - [ ] An unknown address shows the "Page not found" page.
 - [ ] Every action works with the keyboard alone, and the focused item is always visible.
-- [ ] In a pop-up, Tab stays inside, Escape closes it, and focus returns to the button that opened it.
+- [ ] In a pop-up, Tab stays inside. Escape or Cancel closes it, and focus returns to the button that opened it.
+- [ ] With the API stopped, saving or deleting shows the error inside the pop-up.
+- [ ] Clearing only the day of a follow-up date and saving shows an error instead of removing the date.
+- [ ] Logging out in one browser tab also logs out the other.
 - [ ] At 375 px wide, nothing is cut off and only the table scrolls sideways.
 
 ## Bugs found & fixed

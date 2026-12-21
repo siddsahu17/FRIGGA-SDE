@@ -5,8 +5,8 @@ Repositories: siddsahu17/FRIGGA-SDE
 
 ## Tasks
 
-- [ ] docs: complete README, architecture, API and testing guides
-- [ ] ci: run lint, tests and build on GitHub Actions
+- [x] docs: complete README, architecture, API and testing guides
+- [x] ci: run lint, tests and build on GitHub Actions
 - [ ] docs: add deployment guide and final review fixes
 
 ---

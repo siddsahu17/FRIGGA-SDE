@@ -26,48 +26,39 @@ export default function ApplicationsPage() {
   const { items, pagination, error, isLoading, query, setFilters, setPage, reload } =
     useApplications();
 
+  // null: closed. { application: null }: adding. { application }: editing that one.
   // The dashboard's "add your first application" link opens the form straight away.
-  const [isFormOpen, setIsFormOpen] = useState(Boolean(location.state?.openForm));
-  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(location.state?.openForm ? { application: null } : null);
   const [deleting, setDeleting] = useState(null);
 
-  function openForm(application) {
-    setEditing(application);
-    setIsFormOpen(true);
-  }
+  const openAddForm = () => setForm({ application: null });
+  const openEditForm = (application) => setForm({ application });
 
   function closeForm() {
-    setIsFormOpen(false);
+    setForm(null);
     // Forget the dashboard's request, or refreshing the page would open the form again.
     if (location.state?.openForm) navigate('/applications', { replace: true });
   }
 
   async function handleSave(body) {
-    if (editing) {
-      await updateApplication(editing.id, body);
+    if (form.application) {
+      await updateApplication(form.application.id, body);
+      toast.success('Application updated');
     } else {
       await createApplication(body);
+      toast.success('Application added');
     }
-    toast.success(editing ? 'Application updated' : 'Application added');
-    closeForm();
+    // During a slow save the user may press Escape and open another form. Leave that one open.
+    setForm((current) => (current === form ? null : current));
+    if (location.state?.openForm) navigate('/applications', { replace: true });
     reload();
   }
 
   async function handleDelete() {
-    try {
-      await deleteApplication(deleting.id);
-    } catch (deleteError) {
-      toast.error(deleteError.message);
-      return;
-    }
+    await deleteApplication(deleting.id);
     toast.success('Application deleted');
-    setDeleting(null);
-    // Deleting the only item on a page leaves that page empty, so step back one.
-    if (items.length === 1 && query.page > 1) {
-      setPage(query.page - 1);
-    } else {
-      reload();
-    }
+    setDeleting((current) => (current === deleting ? null : current));
+    reload();
   }
 
   function renderList() {
@@ -82,7 +73,7 @@ export default function ApplicationsPage() {
 
       return (
         <EmptyState title="No applications yet" message="Add the first one to start tracking.">
-          <button type="button" className="button" onClick={() => openForm(null)}>
+          <button type="button" className="button" onClick={openAddForm}>
             Add your first application
           </button>
         </EmptyState>
@@ -92,7 +83,7 @@ export default function ApplicationsPage() {
     // While a new page loads, the old rows stay visible but faded, so the page does not jump.
     return (
       <div className={isLoading ? 'stack faded' : 'stack'} aria-busy={isLoading}>
-        <ApplicationTable applications={items} onEdit={openForm} onDelete={setDeleting} />
+        <ApplicationTable applications={items} onEdit={openEditForm} onDelete={setDeleting} />
         <Pagination pagination={pagination} onPageChange={setPage} />
       </div>
     );
@@ -102,7 +93,7 @@ export default function ApplicationsPage() {
     <div className="stack">
       <div className="page-header">
         <h1>Applications</h1>
-        <button type="button" className="button" onClick={() => openForm(null)}>
+        <button type="button" className="button" onClick={openAddForm}>
           Add application
         </button>
       </div>
@@ -110,10 +101,13 @@ export default function ApplicationsPage() {
       <FilterBar filters={query} onChange={setFilters} />
       {renderList()}
 
-      {isFormOpen && (
-        <Modal title={editing ? 'Edit application' : 'Add application'} onClose={closeForm}>
+      {form && (
+        <Modal
+          title={form.application ? 'Edit application' : 'Add application'}
+          onClose={closeForm}
+        >
           <ApplicationForm
-            application={editing ?? undefined}
+            application={form.application}
             onSubmit={handleSave}
             onCancel={closeForm}
           />

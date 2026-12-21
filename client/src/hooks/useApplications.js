@@ -18,7 +18,17 @@ export function useApplications() {
     let isCurrent = true;
 
     listApplications(query)
-      .then((data) => isCurrent && setResult({ query, data, error: null }))
+      .then((data) => {
+        if (!isCurrent) return;
+
+        // Deleting or editing the last item on a page can leave that page empty.
+        const lastPage = Math.max(data.pagination.totalPages, 1);
+        if (query.page > lastPage) {
+          setQuery({ ...query, page: lastPage });
+        } else {
+          setResult({ query, data, error: null });
+        }
+      })
       .catch((error) => isCurrent && setResult({ query, data: null, error }));
 
     return () => {

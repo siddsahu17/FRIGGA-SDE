@@ -63,6 +63,18 @@ it('logs out when the API rejects the saved token', async () => {
   expect(localStorage.getItem(TOKEN_KEY)).toBeNull();
 });
 
+it('keeps the session and offers a retry when the server cannot be reached', async () => {
+  localStorage.setItem(TOKEN_KEY, 'saved-token');
+  adapter.mockImplementation((config) =>
+    Promise.reject(Object.assign(new Error('Network Error'), { config })),
+  );
+  renderApp('/');
+
+  expect(await screen.findByText(/Cannot reach the server/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  expect(localStorage.getItem(TOKEN_KEY)).toBe('saved-token');
+});
+
 it('logs in, then logs out again', async () => {
   adapter.mockImplementation((config) =>
     reply(config, 200, {

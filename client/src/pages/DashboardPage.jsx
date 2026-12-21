@@ -38,7 +38,7 @@ function DashboardContent({ stats }) {
           <StatusChart byStatus={stats.byStatus} />
         </section>
         <section className="card stack">
-          <h2>Upcoming follow-ups</h2>
+          <h2>Upcoming follow-ups (next 5)</h2>
           <UpcomingFollowUps applications={stats.upcomingFollowUps} />
         </section>
       </div>

@@ -17,6 +17,21 @@ it('shows errors and does not submit when the input is invalid', async () => {
   expect(screen.getByText('Role is required')).toBeInTheDocument();
   expect(screen.getByText('Job link must start with http:// or https://')).toBeInTheDocument();
   expect(screen.getByLabelText('Company')).toBeInvalid();
+  expect(screen.getByLabelText('Company')).toHaveFocus();
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+it('does not save a half-typed date as "no date"', async () => {
+  const onSubmit = vi.fn();
+  const application = { company: 'Frigga', role: 'Intern', status: 'applied' };
+  render(<ApplicationForm application={application} onSubmit={onSubmit} onCancel={vi.fn()} />);
+
+  // Browsers report a half-typed date as an empty value with this flag set.
+  const dateField = screen.getByLabelText('Follow up on (optional)');
+  Object.defineProperty(dateField, 'validity', { value: { badInput: true } });
+  await save();
+
+  expect(screen.getByText('Enter a complete, valid date')).toBeInTheDocument();
   expect(onSubmit).not.toHaveBeenCalled();
 });
 
