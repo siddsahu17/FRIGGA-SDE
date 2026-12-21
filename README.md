@@ -14,6 +14,7 @@ A job application tracker for students, built with the MERN stack (MongoDB, Expr
 - Add, edit and delete applications, with company, role, status, location, dates, job link and notes
 - Search by company or role, filter by status, and sort by newest, oldest or follow-up date
 - Dashboard with a count per status, a bar chart, and the next 5 follow-ups due within 7 days
+- Click a dashboard card to open the list filtered by that status
 - Overdue follow-ups are highlighted
 - Each user can only see and change their own applications
 
@@ -150,7 +151,23 @@ npm run format:check --prefix server
 
 _Live demo: link to be added._
 
-_Screenshots to be added in `docs/screenshots/`: `dashboard.png`, `applications.png`, `edit-form.png`, `login.png`._
+The screenshots show the demo data from the seed script.
+
+**Dashboard**
+
+![Dashboard with a count per status, a bar chart and upcoming follow-ups](docs/screenshots/dashboard.png)
+
+**Applications**
+
+![Applications list with search, filters and an overdue follow-up in red](docs/screenshots/applications.png)
+
+**Edit form**
+
+![Pop-up form for editing an application](docs/screenshots/edit-form.png)
+
+**Login**
+
+![Login page](docs/screenshots/login.png)
 
 ## AI development experience with Code0
 
@@ -166,7 +183,7 @@ _To be filled in by the author with 3–5 real tasks. Full entries go in [docs/C
 ## Testing
 
 - **API:** 46 tests, 97% line coverage. They cover login, validation, ownership, search, sorting, pagination, statistics and the error format.
-- **Client:** 22 tests, 89% line coverage. They cover forms, sessions, filters and the two main pages.
+- **Client:** 23 tests, 89% line coverage. They cover forms, sessions, filters and the two main pages.
 - **By hand:** a checklist for every workflow, including keyboard use and small screens.
 
 How to run them, what is not covered, and the bug log: [docs/TESTING.md](docs/TESTING.md).

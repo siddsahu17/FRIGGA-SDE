@@ -9,14 +9,14 @@
 | `npm run test:coverage --prefix server`  | The API tests with a coverage report                                  |
 | `npm run test:coverage --prefix client`  | The client tests with a coverage report                               |
 
-The first API test run downloads a MongoDB program, so it can take a few minutes.
+The first API test run downloads a MongoDB program (about 900 MB on Windows), so it can take several minutes. It is allowed 15 minutes. Later runs take a few seconds.
 
 ### Results on 21 December 2026
 
 | Package | Tests     | Lines | Branches | Functions |
 | ------- | --------- | ----- | -------- | --------- |
 | API     | 46 passed | 96.5% | 88.2%    | 97.7%     |
-| Client  | 22 passed | 89.5% | 75.7%    | 83.2%     |
+| Client  | 23 passed | 89.5% | 75.7%    | 83.2%     |
 
 ### What the tests cover
 
@@ -60,6 +60,7 @@ Start both apps, then work through this in a browser. Tick a box only after seei
 
 - [ ] The total and the count for each status match the applications list.
 - [ ] The chart shows the same numbers as the cards.
+- [ ] Clicking a card opens the applications list filtered by that status; Total shows all.
 - [ ] Follow-ups due today to 7 days ahead are listed, soonest first, 5 at most.
 
 ### Errors, keyboard and small screens
@@ -75,7 +76,9 @@ Start both apps, then work through this in a browser. Tick a box only after seei
 
 ## Bugs found & fixed
 
-Real bugs only, added by the author as they are found.
+Real bugs only, added as they are found.
 
 | Bug | Cause | Fix | How it was verified |
 | --- | ----- | --- | ------------------- |
+| On a phone, words in the applications table split in the middle and the letters of "Delete" were stacked | `overflow-wrap: anywhere` let the columns shrink to almost nothing | Use `break-word`, so columns keep whole words and the table scrolls sideways | Measured the Delete button in Chrome at 375 px: 45 × 144 px before, 81 × 39 px after. A 100-letter company name still wraps |
+| All API tests failed on a first run with a slow connection | The MongoDB download took longer than the 5-minute limit in `vitest.config.js` | Raise the limit to 15 minutes | All 46 tests pass once the program is downloaded. The longer limit itself was not tested with a slow download |
