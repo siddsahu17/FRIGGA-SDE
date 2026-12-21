@@ -57,6 +57,8 @@ Then set `MONGODB_URI` in `server/.env` to your Atlas connection string. In Atla
 | `server/.env` | `PORT`         | No       | API port, default `5001`                                       |
 | `server/.env` | `MONGODB_URI`  | Yes      | MongoDB connection string                                      |
 | `server/.env` | `CLIENT_URL`   | Yes      | Address of the React app, the only origin CORS allows          |
+| `server/.env` | `JWT_SECRET` | Yes | Signs login tokens; at least 32 characters |
+| `server/.env` | `JWT_EXPIRES_IN` | No | How long a login lasts, default `1d` |
 | `client/.env` | `VITE_API_URL` | Yes      | Base URL of the API (not used until the client calls the API)  |
 
 ### Optional: run MongoDB locally with Docker
