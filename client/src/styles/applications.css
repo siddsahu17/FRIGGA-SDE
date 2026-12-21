@@ -31,6 +31,18 @@ td {
   vertical-align: top;
 }
 
+thead {
+  background: var(--color-surface-tint);
+}
+
+tbody tr {
+  transition: background var(--transition);
+}
+
+tbody tr:hover {
+  background: var(--color-surface-tint);
+}
+
 tbody tr:last-child > * {
   border-bottom: 0;
 }
@@ -45,7 +57,8 @@ tbody th,
 tbody td {
   min-width: 7rem;
   max-width: 18rem;
-  overflow-wrap: anywhere;
+  /* Not `anywhere`: that lets columns shrink until words and buttons break mid-word. */
+  overflow-wrap: break-word;
 }
 
 td small,
@@ -67,7 +80,9 @@ th small {
 }
 
 .button-danger-text:hover:not(:disabled) {
+  border-color: var(--color-danger);
   background: #fdeceb;
+  box-shadow: none;
 }
 
 .pagination {
@@ -84,12 +99,22 @@ th small {
   width: min(640px, calc(100vw - 2rem));
   padding: var(--space-6);
   border: 0;
+  border-top: 4px solid var(--color-primary);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-raised);
   color: inherit;
+  animation: modal-in var(--transition);
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 .modal::backdrop {
-  background: rgb(28 36 48 / 50%);
+  background: rgb(23 38 60 / 45%);
 }
 
 .modal h2 {

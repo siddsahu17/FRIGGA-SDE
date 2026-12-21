@@ -128,6 +128,23 @@ describe('dashboard page', () => {
     expect(await screen.findByRole('dialog', { name: 'Add application' })).toBeInTheDocument();
   });
 
+  it('opens the list filtered by the status of the clicked card', async () => {
+    api.getStats.mockResolvedValue({
+      total: 1,
+      byStatus: { wishlist: 0, applied: 1, oa: 0, interview: 0, offer: 0, rejected: 0 },
+      upcomingFollowUps: [],
+    });
+    api.listApplications.mockResolvedValue(listOf([application]));
+    renderPages('/');
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Applied 1' }));
+
+    expect(await screen.findByLabelText('Status')).toHaveValue('applied');
+    expect(api.listApplications).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'applied' }),
+    );
+  });
+
   it('shows the counts and upcoming follow-ups', async () => {
     api.getStats.mockResolvedValue({
       total: 7,

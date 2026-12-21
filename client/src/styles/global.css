@@ -1,16 +1,32 @@
 /* The app's stylesheet: design tokens first, then shared pieces, then page parts. */
 
 :root {
-  --color-background: #f5f6f8;
+  --color-background: #f1f6fb;
   --color-surface: #ffffff;
-  --color-text: #1c2430;
-  --color-text-muted: #566072;
-  --color-border: #d5dae2;
-  --color-field-border: #7c8696;
-  --color-primary: #2456c5;
-  --color-primary-dark: #1b429a;
+  --color-surface-tint: #eef5fc;
+  --color-text: #17263c;
+  --color-text-muted: #506079;
+  --color-border: #d3e0ed;
+  --color-field-border: #74879f;
+  --color-primary: #3557c9;
+  --color-primary-dark: #2a46a5;
+  --color-accent: #1f6fa8;
   --color-danger: #b3261e;
   --color-danger-dark: #8c1d17;
+
+  /* One colour per status, shared by the badges, the dashboard cards and the chart.
+     Light and dark shades alternate so that neighbours differ for colour-blind users too. */
+  --status-wishlist: #4fa8cf;
+  --status-applied: #3557c9;
+  --status-oa: #a78bec;
+  --status-interview: #0a7ea4;
+  --status-offer: #4fbd8b;
+  --status-rejected: #b8416f;
+
+  --gradient-primary: linear-gradient(120deg, var(--color-primary), var(--color-accent));
+  --shadow: 0 1px 2px rgb(23 38 60 / 5%), 0 4px 14px rgb(53 87 201 / 7%);
+  --shadow-raised: 0 2px 4px rgb(23 38 60 / 6%), 0 10px 24px rgb(53 87 201 / 15%);
+  --transition: 160ms ease;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -19,7 +35,7 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
-  --radius: 8px;
+  --radius: 10px;
   --page-width: 1100px;
 }
 
@@ -33,7 +49,9 @@
 
 body {
   margin: 0;
-  background: var(--color-background);
+  min-height: 100vh;
+  background: linear-gradient(160deg, #e4eefb, var(--color-background) 24rem) no-repeat
+    var(--color-background);
   color: var(--color-text);
   font-family:
     system-ui,
@@ -89,6 +107,7 @@ a {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .centered {
@@ -118,8 +137,19 @@ a {
 /* Navigation bar */
 
 .navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow);
+}
+
+/* On small screens the bar wraps onto several rows, too tall to keep in view. */
+@media (max-width: 640px) {
+  .navbar {
+    position: static;
+  }
 }
 
 .navbar-content {
@@ -134,18 +164,24 @@ a {
 
 .navbar nav {
   display: flex;
-  gap: var(--space-4);
+  gap: var(--space-1);
 }
 
 .navbar nav a {
-  padding: var(--space-1) 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
   color: var(--color-text-muted);
   text-decoration: none;
+  transition: background var(--transition);
+}
+
+.navbar nav a:hover {
+  background: var(--color-surface-tint);
 }
 
 .navbar nav a.active {
-  border-bottom: 2px solid var(--color-primary);
-  color: var(--color-text);
+  background: #dfe9fb;
+  color: var(--color-primary-dark);
   font-weight: 600;
 }
 
@@ -156,7 +192,22 @@ a {
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-weight: 700;
+}
+
+.brand::before {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+  background: var(--gradient-primary);
+  color: #ffffff;
+  /* The empty text after the slash keeps screen readers from announcing the tick. */
+  content: '✓' / '';
 }
 
 /* Buttons */
@@ -170,10 +221,20 @@ a {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition);
 }
 
 .button:hover:not(:disabled) {
   background: var(--color-primary-dark);
+  box-shadow: var(--shadow-raised);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .button:disabled {
@@ -188,7 +249,9 @@ a {
 }
 
 .button-secondary:hover:not(:disabled) {
-  background: var(--color-background);
+  border-color: var(--color-primary);
+  background: var(--color-surface-tint);
+  box-shadow: none;
 }
 
 /* A link that looks like a button. */
@@ -198,7 +261,9 @@ a {
 }
 
 .badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.1rem var(--space-2);
   border-radius: 999px;
   font-size: 0.85rem;
@@ -206,36 +271,50 @@ a {
   white-space: nowrap;
 }
 
+.badge::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--badge-dot);
+  content: '';
+}
+
 /* Status badges: dark text on a pale background keeps the contrast high. */
 
 .badge-wishlist {
-  background: #e8eaee;
-  color: #3d4654;
+  --badge-dot: var(--status-wishlist);
+  background: #e0f1f9;
+  color: #1f5873;
 }
 
 .badge-applied {
-  background: #dfe8fb;
-  color: #1b429a;
+  --badge-dot: var(--status-applied);
+  background: #e1e8fb;
+  color: #2a46a5;
 }
 
 .badge-oa {
-  background: #ece3fa;
-  color: #5a2f9c;
+  --badge-dot: var(--status-oa);
+  background: #eee8fc;
+  color: #56399f;
 }
 
 .badge-interview {
-  background: #fdeccd;
-  color: #7a4a00;
+  --badge-dot: var(--status-interview);
+  background: #d5eff5;
+  color: #07566f;
 }
 
 .badge-offer {
-  background: #d9f2e1;
-  color: #14602f;
+  --badge-dot: var(--status-offer);
+  background: #dcf4e8;
+  color: #17603f;
 }
 
 .badge-rejected {
-  background: #fadfdd;
-  color: #8c1d17;
+  --badge-dot: var(--status-rejected);
+  background: #f9e3ec;
+  color: #8a2b51;
 }
 
 /* Forms */
@@ -266,6 +345,11 @@ form {
   background: var(--color-surface);
   color: inherit;
   font: inherit;
+  transition: border-color var(--transition);
+}
+
+.form-field :is(input, select, textarea):hover {
+  border-color: var(--color-primary);
 }
 
 .form-field [aria-invalid='true'] {
@@ -282,6 +366,7 @@ form {
   gap: var(--space-6);
   max-width: 420px;
   margin: var(--space-8) auto;
+  border-top: 4px solid var(--color-primary);
 }
 
 /* Loading */
@@ -308,6 +393,10 @@ form {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition: 0s;
+  }
+
   .spinner {
     animation-duration: 3s;
   }

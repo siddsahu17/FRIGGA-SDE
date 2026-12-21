@@ -7,9 +7,10 @@ const FIRST_QUERY = { status: '', search: '', sort: 'newest', page: 1 };
 /**
  * Provides one page of applications and the functions that change what is shown.
  * Any change to `query` triggers a new request.
+ * @param {string} [initialStatus] the status to filter by at first; every status if left out
  */
-export function useApplications() {
-  const [query, setQuery] = useState(FIRST_QUERY);
+export function useApplications(initialStatus = '') {
+  const [query, setQuery] = useState({ ...FIRST_QUERY, status: initialStatus });
   // Remembers which query the result belongs to, so "loading" can be worked out from it.
   const [result, setResult] = useState({ query: null, data: null, error: null });
 

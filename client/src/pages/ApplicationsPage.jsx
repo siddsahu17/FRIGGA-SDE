@@ -23,8 +23,9 @@ import '../styles/applications.css';
 export default function ApplicationsPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  // A dashboard card passes its status along, so the list opens already filtered.
   const { items, pagination, error, isLoading, query, setFilters, setPage, reload } =
-    useApplications();
+    useApplications(location.state?.status);
 
   // null: closed. { application: null }: adding. { application }: editing that one.
   // The dashboard's "add your first application" link opens the form straight away.

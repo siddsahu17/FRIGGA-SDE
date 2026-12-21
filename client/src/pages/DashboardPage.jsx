@@ -26,12 +26,12 @@ function DashboardContent({ stats }) {
 
   return (
     <>
-      <dl className="stat-grid">
+      <ul className="stat-grid">
         <StatCard label="Total" value={stats.total} />
         {STATUSES.map(({ value, label }) => (
-          <StatCard key={value} label={label} value={stats.byStatus[value]} />
+          <StatCard key={value} status={value} label={label} value={stats.byStatus[value]} />
         ))}
-      </dl>
+      </ul>
       <div className="dashboard-columns">
         <section className="card stack">
           <h2>Applications by status</h2>
