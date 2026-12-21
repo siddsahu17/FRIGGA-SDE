@@ -11,8 +11,9 @@ export default defineConfig({
       JWT_EXPIRES_IN: '1h',
     },
     setupFiles: ['./tests/setup.js'],
-    // The first run downloads a MongoDB program, which can be slow.
-    hookTimeout: 300000,
+    // The first run downloads a MongoDB program (about 900 MB on Windows). If the time runs
+    // out, the download starts again from zero, so allow 15 minutes for slow connections.
+    hookTimeout: 900000,
     coverage: { include: ['src/**'], exclude: ['src/server.js'] },
   },
 });
