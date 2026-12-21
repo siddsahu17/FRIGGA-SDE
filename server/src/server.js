@@ -12,7 +12,8 @@ try {
   process.exit(1);
 }
 
-const server = app.listen(env.PORT, (error) => {
+// 0.0.0.0 accepts connections from outside the machine, which Render needs to detect the port.
+const server = app.listen(env.PORT, '0.0.0.0', (error) => {
   // Express 5 passes startup errors, such as a port already in use, to this callback.
   if (error) {
     logger.error('Could not start the server:', error.message);
