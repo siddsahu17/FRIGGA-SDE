@@ -1,0 +1,12 @@
+# Secrets
+.env
+
+# Dependencies
+node_modules/
+
+# Generated output
+coverage/
+dist/
+
+# Logs
+*.log
