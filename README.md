@@ -149,7 +149,7 @@ npm run format:check --prefix server
 
 ## Screenshots and demo
 
-_Live demo: link to be added._
+**Live demo:** <https://client-rho-peach-33.vercel.app> (the first request can take about a minute while the free API server wakes up)
 
 The screenshots show the demo data from the seed script.
 
@@ -171,14 +171,24 @@ The screenshots show the demo data from the seed script.
 
 ## AI development experience with Code0
 
-_To be written by the author, describing actual Code0 usage._
+Code0 built the first full version of ApplyTrack from a detailed prompt, through four approved plans: setup, API, client, and documentation with CI.
+
+- **How it helped:** Each plan listed its decisions, risks and checks before any code was written. That made it possible to correct the direction early, such as choosing Express instead of FastAPI because the assignment requires MERN.
+- **What was verified independently:** The tests were run again outside Code0 and on GitHub Actions. The main workflows were checked in Chrome against the real API, and the deployed app was tested.
+- **What needed changing:** The visual design, a phone layout bug, a test time limit and a hosting setting.
+
+Claude Code, a separate AI tool, was used afterwards for those checks, the later changes, deployment help and compiling the Code0 log.
 
 ## Code0 tasks
 
-_To be filled in by the author with 3–5 real tasks. Full entries go in [docs/CODE0_LOG.md](docs/CODE0_LOG.md)._
-
 | Task | Phase or area | Outcome |
 | ---- | ------------- | ------- |
+| Project setup and health check | Phase 0 | Both packages run; the API connects to MongoDB Atlas |
+| Backend API | Phases 1–5 | Login, applications and statistics, with 46 passing tests |
+| React client | Phases 6–9 | All pages, with 23 passing tests after later changes |
+| Review fixes, documentation and CI | Phase 10 | Documents written; every push to `main` is checked |
+
+What was asked, verified and changed for each one: [docs/CODE0_LOG.md](docs/CODE0_LOG.md).
 
 ## Testing
 
