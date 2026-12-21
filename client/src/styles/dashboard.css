@@ -1,0 +1,68 @@
+/* Styles for the dashboard: number cards, chart and follow-up list. */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-4);
+}
+
+.stat-card dt {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.stat-card dd {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.follow-ups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.follow-ups li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.follow-ups li:last-child {
+  border-bottom: 0;
+}
+
+.follow-ups li > div {
+  flex: 1;
+  min-width: 10rem;
+  overflow-wrap: anywhere;
+}
+
+.follow-ups p {
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 800px) {
+  .dashboard-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

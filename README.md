@@ -30,7 +30,7 @@ _To be written: request-flow diagram and folder overview._
 
 ### Prerequisites
 
-- Node.js 22.12 or newer
+- Node.js 22.22 or newer
 - A MongoDB database: a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster, or a local one (see below)
 
 ### 1. Install dependencies

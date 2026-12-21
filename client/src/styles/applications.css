@@ -1,0 +1,125 @@
+/* Styles for the applications page: filters, table and pop-ups. */
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.faded {
+  opacity: 0.6;
+}
+
+/* Table */
+
+.table-wrapper {
+  padding: 0;
+  /* On small screens the table scrolls sideways instead of breaking the page. */
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+thead th {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+tbody th,
+tbody td {
+  min-width: 7rem;
+  max-width: 18rem;
+  overflow-wrap: anywhere;
+}
+
+td small,
+th small {
+  display: block;
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.button-danger-text {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-danger);
+}
+
+.button-danger-text:hover:not(:disabled) {
+  background: #fdeceb;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+/* Pop-ups */
+
+.modal {
+  width: min(640px, calc(100vw - 2rem));
+  padding: var(--space-6);
+  border: 0;
+  border-radius: var(--radius);
+  color: inherit;
+}
+
+.modal::backdrop {
+  background: rgb(28 36 48 / 50%);
+}
+
+.modal h2 {
+  margin-bottom: var(--space-4);
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.button-danger {
+  background: var(--color-danger);
+}
+
+.button-danger:hover:not(:disabled) {
+  background: var(--color-danger-dark);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .filter-bar,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
